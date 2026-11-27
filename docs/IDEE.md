@@ -17,7 +17,7 @@ uno stato e una verifica: niente si perde fra una sessione e l'altra.
 |---|---|---|---|---|
 | 1 | La mia lista di farmaci nella pagina Sicurezza, con le frasi delle schede | fatto | 1.3.46 | `tests/dom-test.cjs` · 24 frasi per «Sedativi» |
 | 2 | Le mie note dentro ogni scheda, salvate sul dispositivo e nel backup | fatto | 1.3.47 | `tests/dom-test.cjs` · salvataggio, etichetta, eliminazione |
-| 3 | Avviso «tocca la tua lista» nella scheda: le interazioni con i farmaci salvati compaiono in cima | da fare | — | `tests/dom-test.cjs` · nota con lista vuota e con warfarin |
+| 3 | Avviso «tocca la tua lista» nella scheda: le interazioni con i farmaci salvati compaiono in cima | fatto | 1.3.48 | `tests/dom-test.cjs` · nota con lista vuota e con warfarin |
 | 4 | Ricerca per bisogno dalla home: «sonno», «digestione», «stress» portano alle piante giuste | da fare | — | `tests/cerca-test.cjs` · ogni bisogno trova almeno una scheda |
 | 5 | Confronto affiancato di due piante: sicurezza, parti, raccolta, preparazioni | da fare | — | `tests/dom-test.cjs` · due schede e differenze visibili |
 | 6 | Filtro «adatta a me»: gravidanza, allattamento, bambini, età | da fare | — | `tests/verify.cjs` · filtro coerente con i campi sicurezza |

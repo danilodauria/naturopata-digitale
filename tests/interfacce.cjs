@@ -103,7 +103,8 @@ function paginaConScript() {
   };
 
   function validaRotta(href, da) {
-    const parti = href.slice(2).split("?")[0].split("/").filter(Boolean);
+    // Un'ancora dentro la pagina (#/sicurezza#mia-lista) non è parte della rotta.
+    const parti = href.slice(2).split("?")[0].split("#")[0].split("/").filter(Boolean);
     const nome = parti[0] || "home";
     if (nomi.indexOf(nome) === -1) { segnala("rotta inesistente " + href + " (da " + da + ")"); return; }
     if (dati[nome] && parti[1] !== undefined && !dati[nome].has(parti[1])) {

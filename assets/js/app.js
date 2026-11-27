@@ -235,7 +235,7 @@ NP.app = (function () {
       "</section>" +
 
       '<section class="section"><div class="panel novita-panel">' +
-        '<div><p class="eyebrow">Novità · versione 1.3.47</p><h2>Le mie note, dentro ogni scheda</h2><p class="text-small muted mb-0">In fondo a ogni pianta c\'è uno spazio per la tua nota: dove l\'hai raccolta, quale preparazione hai provato, che cosa vuoi chiedere al medico. Resta sul dispositivo, entra nel backup JSON e si riconosce dall\'etichetta «✎ Nota» sulla scheda. Aiuta a tenere insieme esperienza e prudenza, senza trasformare l\'app in un diario clinico.</p></div>' +
+        '<div><p class="eyebrow">Novità · versione 1.3.48</p><h2>I tuoi farmaci, in cima a ogni scheda</h2><p class="text-small muted mb-0">Se hai compilato la lista dei farmaci nella pagina Sicurezza, aprendo una pianta trovi subito le frasi della sua scheda che nominano i tuoi farmaci, con la cautela e l\'avvertenza che è informazione e non consiglio. Senza lista, un invito a compilarla; se la scheda non li nomina, lo dice senza dare un via libera. Resta tutto sul dispositivo.</p></div>' +
         '<div class="hero-actions"><a class="btn btn-primary btn-small" href="#/neura">Prova Neura</a><a class="btn btn-secondary btn-small" href="#/spezierie">Antiche spezierie</a><a class="btn btn-ghost btn-small" href="versioni.html">Versioni e novità</a></div>' +
       "</div></section>" +
 
@@ -368,6 +368,41 @@ NP.app = (function () {
      Dettaglio pianta
      ------------------------------------------------------------------------ */
 
+  /* Le interazioni della scheda con i farmaci della lista personale stanno in
+     cima, prima delle curiosità: se non c'è ancora una lista, un invito breve
+     a compilarla. È informazione, non consiglio. */
+  function riquadroFarmaci(p) {
+    const drugs = state.drugs || [];
+    if (!drugs.length) {
+      return '<section class="farmaco-scheda farmaco-scheda-vuota" id="farmaciScheda">' +
+        '<h2><span class="num">00</span>I tuoi farmaci</h2>' +
+        '<p class="text-small">Non hai ancora salvato farmaci. Aggiungili alla tua lista e qui compariranno le frasi di questa scheda che li nominano.</p>' +
+        '<a class="btn btn-secondary btn-small" href="#/sicurezza#mia-lista">Tocca la tua lista di farmaci</a>' +
+        "</section>";
+    }
+    const cerca = typeof NP.cercaInterazioni === "function" ? NP.cercaInterazioni : function () { return []; };
+    const perFarmaco = drugs.map((d) => {
+      const frasi = [];
+      cerca(d).forEach((r) => {
+        if (r.id === p.id && frasi.indexOf(r.frase) === -1) frasi.push(r.frase);
+      });
+      return { farmaco: d, frasi: frasi };
+    }).filter((x) => x.frasi.length);
+    const totale = perFarmaco.reduce((n, x) => n + x.frasi.length, 0);
+
+    return '<section class="farmaco-scheda' + (totale ? " ha-interazioni" : "") + '" id="farmaciScheda">' +
+      '<h2><span class="num">00</span>I tuoi farmaci e questa pianta</h2>' +
+      (totale ?
+        '<p class="text-small">Dalla tua lista risultano <strong>' + totale + (totale === 1 ? " frase" : " frasi") + "</strong> di questa scheda che " + (totale === 1 ? "nomina" : "nominano") + " i farmaci salvati.</p>" +
+        '<ul class="farmaco-scheda-lista">' + perFarmaco.map((x) =>
+          "<li><strong>" + esc(x.farmaco) + "</strong>" + x.frasi.map((f) => '<p class="farmaco-frase">«' + esc(f) + '»</p>').join("") + "</li>"
+        ).join("") + "</ul>" :
+        '<p class="text-small">Nessuna frase di questa scheda nomina i farmaci della tua lista. È un\'informazione parziale, non un via libera: porta comunque la lista al medico o al farmacista.</p>') +
+      '<p class="farmaco-scheda-piede"><a href="#/sicurezza#mia-lista">La mia lista di farmaci</a> · <a href="#/sicurezza#interazioni">Cerca un farmaco nelle schede</a></p>' +
+      '<p class="text-small muted mb-0">Informazione, non consiglio: non sospendere né cambiare una terapia da solo.</p>' +
+      "</section>";
+  }
+
   function viewPlant(id) {
     const p = (NP.plants || []).find((x) => x.id === id);
     if (!p) return view404();
@@ -406,6 +441,7 @@ NP.app = (function () {
 
       '<div class="detail-layout">' +
         '<div class="detail-main">' +
+          riquadroFarmaci(p) +
           '<section><h2><span class="num">01</span>La pianta</h2><p>' + esc(p.descrizione) + "</p></section>" +
 
           '<section><h2><span class="num">02</span>Proprietà e usi</h2>' +

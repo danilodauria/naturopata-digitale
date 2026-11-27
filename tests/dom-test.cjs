@@ -188,6 +188,23 @@ async function go(hash) {
   ok(doc.querySelector("#notaTesto").value === "" && !doc.querySelector("[data-nota-cancella]"), "nota: campo svuotato e pulsante Elimina tolto");
   await go("#/pianta/camomilla");
 
+  // I farmaci salvati in cima alla scheda: senza lista un invito, con la lista le frasi esatte.
+  const riquadroVuoto = doc.querySelector("#farmaciScheda");
+  ok(!!riquadroVuoto && doc.querySelector(".detail-main").firstElementChild === riquadroVuoto, "pianta: il riquadro dei farmaci è il primo della scheda");
+  ok(/Tocca la tua lista/.test(riquadroVuoto.textContent), "pianta: senza farmaci salvati invita a compilare la lista");
+  ok(riquadroVuoto.querySelector('a[href="#/sicurezza#mia-lista"]') !== null, "pianta: l'invito porta alla lista dei farmaci");
+  win.NP.app.state.drugs = ["warfarin"];
+  await go("#/pianta/iperico");
+  const riquadro = doc.querySelector("#farmaciScheda");
+  ok(!!riquadro && riquadro.classList.contains("ha-interazioni"), "pianta: con warfarin salvato l'avviso segnala le interazioni");
+  ok(/Warfarin e anticoagulanti/.test(riquadro.textContent), "pianta: la frase esatta della scheda compare in cima (" + riquadro.textContent.slice(0, 80) + ")");
+  ok(/Informazione, non consiglio/.test(riquadro.textContent), "pianta: l'avvertenza accompagna l'avviso");
+  await go("#/pianta/camomilla");
+  const riquadroSenza = doc.querySelector("#farmaciScheda");
+  ok(!riquadroSenza.classList.contains("ha-interazioni") && /Nessuna frase di questa scheda/.test(riquadroSenza.textContent), "pianta: senza corrispondenze lo dice, senza dare un via libera");
+  win.NP.app.state.drugs = [];
+  await go("#/pianta/camomilla");
+
   // Manuale e capitolo
   await go("#/manuale");
   ok(doc.querySelectorAll(".chapter-card").length === 18, "manuale: 18 capitoli");

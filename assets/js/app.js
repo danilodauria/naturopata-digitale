@@ -27,6 +27,7 @@ NP.app = (function () {
     read: new Set(readJSON("read", [])),
     quizStats: readJSON("quiz", { played: 0, best: 0, correct: 0, total: 0, byCat: {} }),
     drugs: readJSON("drugs", []),
+    notes: readJSON("notes", {}),
     filters: { q: "", cat: "tutte", safety: "tutte" },
     calMonth: new Date().getMonth() + 1,
     chat: [],
@@ -38,6 +39,7 @@ NP.app = (function () {
   function saveRead() { writeJSON("read", Array.from(state.read)); }
   function saveQuizStats() { writeJSON("quiz", state.quizStats); }
   function saveDrugs() { writeJSON("drugs", state.drugs); }
+  function saveNotes() { writeJSON("notes", state.notes); }
 
   const MONTHS = ["", "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
   const MONTHS_SHORT = ["", "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -154,6 +156,7 @@ NP.app = (function () {
         '<div class="plant-tags"><span class="tag">' + esc(firstTag) + "</span>" +
           (p.fito && p.fito.commestibile ? '<span class="tag">In cucina</span>' : "") +
           (state.favs.has(p.id) ? '<span class="tag" aria-label="Nei preferiti">♥</span>' : "") +
+          (state.notes[p.id] ? '<span class="tag" aria-label="Hai una nota su questa pianta">✎ Nota</span>' : "") +
         "</div>" +
         '<div class="plant-card-foot"><span>Raccolta: ' + esc(monthLabel(p.raccolta.mesi, true)) + "</span>" +
           '<span class="plant-card-actions"><a class="btn btn-ghost btn-small plant-card-quiz" href="#/quiz/pianta/' + p.id + '" aria-label="Quiz su ' + esc(p.nome) + '">Quiz</a><span>Leggi →</span></span>' +
@@ -232,7 +235,7 @@ NP.app = (function () {
       "</section>" +
 
       '<section class="section"><div class="panel novita-panel">' +
-        '<div><p class="eyebrow">Novità · versione 1.3.46</p><h2>I farmaci più citati, a colpo d\'occhio</h2><p class="text-small muted mb-0">Nella pagina Sicurezza, sotto il campo di ricerca, c\'è l\'elenco dei farmaci e delle famiglie che ricorrono nelle schede, con quante ne nominano: anticoagulanti e antiaggreganti in 40, warfarin in 12, digossina in 11. Un clic apre le frasi, senza sapere la parola esatta. È informazione, non consiglio: parla con il medico o il farmacista.</p></div>' +
+        '<div><p class="eyebrow">Novità · versione 1.3.47</p><h2>Le mie note, dentro ogni scheda</h2><p class="text-small muted mb-0">In fondo a ogni pianta c\'è uno spazio per la tua nota: dove l\'hai raccolta, quale preparazione hai provato, che cosa vuoi chiedere al medico. Resta sul dispositivo, entra nel backup JSON e si riconosce dall\'etichetta «✎ Nota» sulla scheda. Aiuta a tenere insieme esperienza e prudenza, senza trasformare l\'app in un diario clinico.</p></div>' +
         '<div class="hero-actions"><a class="btn btn-primary btn-small" href="#/neura">Prova Neura</a><a class="btn btn-secondary btn-small" href="#/spezierie">Antiche spezierie</a><a class="btn btn-ghost btn-small" href="versioni.html">Versioni e novità</a></div>' +
       "</div></section>" +
 
@@ -436,6 +439,17 @@ NP.app = (function () {
           '<section><h2><span class="num">08</span>Fonti</h2><ul class="source-list">' +
             (p.fonti || []).map((f) => '<li><a href="' + esc(f.u) + '" target="_blank" rel="noopener">' + esc(f.t) + "</a></li>").join("") +
           "</ul></section>" +
+
+          '<section id="miaNota"><h2><span class="num">09</span>Le mie note</h2>' +
+            '<p class="text-small muted">Raccolta, dosi provate, dubbi da chiedere al medico: la nota resta su questo dispositivo e non viene inviata a nessuno.</p>' +
+            '<label class="sr-only" for="notaTesto">La mia nota su ' + esc(p.nome) + '</label>' +
+            '<textarea class="input nota-testo" id="notaTesto" rows="4" maxlength="2000" placeholder="Es.: raccolta a maggio nel prato dietro casa; tisana provata la sera…">' + esc(state.notes[p.id] || "") + "</textarea>" +
+            '<div class="nota-azioni">' +
+              '<button class="btn btn-primary btn-small" type="button" data-nota-salva="' + p.id + '">Salva la nota</button>' +
+              (state.notes[p.id] ? '<button class="btn btn-ghost btn-small" type="button" data-nota-cancella="' + p.id + '">Elimina</button>' : "") +
+              '<span class="text-small muted" id="notaStato" role="status"></span>' +
+            "</div>" +
+          "</section>" +
         "</div>" +
 
         '<aside class="sticky-side">' +
@@ -455,6 +469,29 @@ NP.app = (function () {
 
       "view-plant"
     );
+
+    const nota = document.getElementById("notaTesto");
+    const salva = document.querySelector("[data-nota-salva]");
+    if (!nota || !salva) return;
+    const stato = document.getElementById("notaStato");
+    salva.addEventListener("click", () => {
+      const testo = nota.value.trim();
+      if (testo) state.notes[p.id] = testo;
+      else delete state.notes[p.id];
+      saveNotes();
+      if (stato) stato.textContent = testo ? "Nota salvata." : "Nota vuota: non c'è niente da salvare.";
+    });
+    const cancella = document.querySelector("[data-nota-cancella]");
+    if (cancella) cancella.addEventListener("click", () => {
+      delete state.notes[p.id];
+      saveNotes();
+      nota.value = "";
+      cancella.remove();
+      if (stato) stato.textContent = "Nota eliminata.";
+    });
+    nota.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salva.click(); }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -562,6 +599,6 @@ NP.app = (function () {
 
   return {
     app, page, render, goNeura, ico, esc, collegaPiante, monthLabel, MONTHS, MONTHS_SHORT, SAFETY,
-    state, views, saveFavs, saveRead, saveQuizStats, saveDrugs, readJSON, writeJSON, PREFIX
+    state, views, saveFavs, saveRead, saveQuizStats, saveDrugs, saveNotes, readJSON, writeJSON, PREFIX
   };
 })();

@@ -166,6 +166,28 @@ async function go(hash) {
   fav.click();
   ok(!win.NP.app.state.favs.has("camomilla"), "pianta: preferito rimosso");
 
+  // Le mie note: una per scheda, salvate sul dispositivo e riconoscibili nell'erbario.
+  const nota = doc.querySelector("#notaTesto");
+  ok(!!nota && !!doc.querySelector("#miaNota"), "pianta: spazio per le mie note");
+  ok(!!doc.querySelector("#miaNota label[for='notaTesto']"), "pianta: la nota ha un'etichetta per il lettore di schermo");
+  nota.value = "Provata in tisana, due grammi la sera.";
+  doc.querySelector("[data-nota-salva]").click();
+  await tick(20);
+  ok(win.NP.app.state.notes.camomilla === "Provata in tisana, due grammi la sera.", "nota: salvata nello stato");
+  ok(/Provata in tisana/.test(win.localStorage.getItem("naturopata-digitale:v1:notes") || ""), "nota: salvata nel browser");
+  ok(/Nota salvata/.test(doc.querySelector("#notaStato").textContent), "nota: conferma al salvataggio");
+  await go("#/erbario");
+  const cardCamomilla = doc.querySelector('.plant-card a[href="#/pianta/camomilla"]').closest(".plant-card");
+  ok(/✎ Nota/.test(cardCamomilla.textContent), "nota: l'etichetta compare sulla scheda nell'erbario");
+  await go("#/pianta/camomilla");
+  ok(doc.querySelector("#notaTesto").value.indexOf("Provata in tisana") !== -1, "nota: riaperta la scheda, la nota c'è");
+  doc.querySelector("[data-nota-cancella]").click();
+  await tick(20);
+  ok(!win.NP.app.state.notes.camomilla, "nota: eliminata dallo stato");
+  ok(!/camomilla/.test(win.localStorage.getItem("naturopata-digitale:v1:notes") || ""), "nota: eliminata dal browser");
+  ok(doc.querySelector("#notaTesto").value === "" && !doc.querySelector("[data-nota-cancella]"), "nota: campo svuotato e pulsante Elimina tolto");
+  await go("#/pianta/camomilla");
+
   // Manuale e capitolo
   await go("#/manuale");
   ok(doc.querySelectorAll(".chapter-card").length === 18, "manuale: 18 capitoli");

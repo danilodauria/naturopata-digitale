@@ -68,7 +68,8 @@
       favs: Array.from(state.favs),
       read: Array.from(state.read),
       quiz: state.quizStats,
-      drugs: state.drugs
+      drugs: state.drugs,
+      notes: state.notes
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -89,10 +90,15 @@
         const data = JSON.parse(reader.result);
         if (!data || typeof data !== "object") throw new Error("Formato non valido");
         if (!Array.isArray(data.favs) || !Array.isArray(data.read)) throw new Error("Campi mancanti");
-        if (!confirm("Importare il backup? I dati attuali di preferiti, letture e quiz verranno sostituiti.")) return;
+        if (!confirm("Importare il backup? I dati attuali di preferiti, letture, note e quiz verranno sostituiti.")) return;
         state.favs = new Set(data.favs.filter((x) => typeof x === "string"));
         state.read = new Set(data.read.filter((x) => typeof x === "string"));
         if (Array.isArray(data.drugs)) state.drugs = data.drugs.filter((x) => typeof x === "string");
+        if (data.notes && typeof data.notes === "object" && !Array.isArray(data.notes)) {
+          const notePulite = {};
+          Object.keys(data.notes).forEach((k) => { if (typeof data.notes[k] === "string") notePulite[k] = data.notes[k]; });
+          state.notes = notePulite;
+        }
         if (data.quiz && typeof data.quiz === "object") {
           state.quizStats = {
             played: Number(data.quiz.played) || 0,
@@ -106,6 +112,7 @@
         A.saveRead();
         A.saveQuizStats();
         A.saveDrugs();
+        A.saveNotes();
         A.render();
         toast("Backup importato.");
       } catch (e) {
@@ -116,7 +123,7 @@
   }
 
   function resetData() {
-    if (!confirm("Cancellare preferiti, letture e statistiche dei quiz da questo dispositivo? L'operazione non si può annullare.")) return;
+    if (!confirm("Cancellare preferiti, letture, note personali e statistiche dei quiz da questo dispositivo? L'operazione non si può annullare.")) return;
     try {
       Object.keys(localStorage).forEach((k) => { if (k.indexOf(A.PREFIX) === 0) localStorage.removeItem(k); });
     } catch (e) {}
@@ -124,6 +131,7 @@
     state.read = new Set();
     state.quizStats = { played: 0, best: 0, correct: 0, total: 0, byCat: {} };
     state.drugs = [];
+    state.notes = {};
     A.state.chat = [];
     location.hash = "#/";
     location.reload();

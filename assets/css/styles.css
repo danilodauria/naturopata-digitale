@@ -256,12 +256,17 @@ html[data-theme="dark"] .nav-more-btn.is-active { color: #c9ecd5; }
   right: 0;
   top: calc(100% + 8px);
   min-width: 230px;
+  max-height: calc(100vh - var(--header-h) - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: var(--ombra-alta);
   padding: .45rem;
   z-index: 70;
+  scrollbar-width: thin;
 }
 .nav-more-menu a {
   display: block;
@@ -1757,12 +1762,14 @@ code {
     gap: .25rem;
     max-height: calc(100vh - var(--header-h));
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     z-index: 65;
   }
   .main-nav.is-open { display: flex; }
   .main-nav > a, .nav-more-btn { padding: .72rem .8rem; border-radius: 10px; font-size: .95rem; justify-content: flex-start; width: 100%; }
   .nav-more { width: 100%; }
-  .nav-more-menu { position: static; box-shadow: none; border: 0; padding: .2rem 0 .2rem .8rem; min-width: 0; background: transparent; }
+  .nav-more-menu { position: static; box-shadow: none; border: 0; padding: .2rem 0 .2rem .8rem; min-width: 0; background: transparent; max-height: calc(100vh - var(--header-h) - 1.5rem); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .nav-more-menu a { font-size: .9rem; }
 }
 

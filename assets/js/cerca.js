@@ -323,4 +323,17 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia);
   else avvia();
+
+  /* apertura della ricerca con una parola già pronta: usata dai pulsanti
+     «Cerca per bisogno» della home e da altri punti dell'app */
+  NP.cerca = {
+    apri: function (q) {
+      if (!modal) avvia();
+      apri();
+      if (q && input) {
+        input.value = q;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+  };
 })();

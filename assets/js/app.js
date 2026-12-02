@@ -236,7 +236,7 @@ NP.app = (function () {
       "</section>" +
 
       '<section class="section"><div class="panel novita-panel">' +
-        '<div><p class="eyebrow">Novità · versione 1.3.49</p><h2>I tuoi farmaci, in cima a ogni scheda</h2><p class="text-small muted mb-0">Se hai compilato la lista dei farmaci nella pagina Sicurezza, aprendo una pianta trovi subito le frasi della sua scheda che nominano i tuoi farmaci, con la cautela e l\'avvertenza che è informazione e non consiglio. Senza lista, un invito a compilarla; se la scheda non li nomina, lo dice senza dare un via libera. Resta tutto sul dispositivo.</p></div>' +
+        '<div><p class="eyebrow">Novità · versione 1.3.50</p><h2>Ricerca per bisogno, dalla home</h2><p class="text-small muted mb-0">Sonno, stress, digestione, pelle: quattro pulsanti nella pagina iniziale aprono la ricerca rapida già pronta con la parola giusta, e portano alle piante e alle schede che le riguardano. Funziona anche offline, senza inviare nulla in rete.</p></div>' +
         '<div class="hero-actions"><a class="btn btn-primary btn-small" href="#/neura">Prova Neura</a><a class="btn btn-secondary btn-small" href="#/spezierie">Antiche spezierie</a><a class="btn btn-ghost btn-small" href="versioni.html">Versioni e novità</a></div>' +
       "</div></section>" +
 
@@ -252,6 +252,16 @@ NP.app = (function () {
           ].map((x) =>
             '<a class="info-card" href="' + x.href + '"><h3>' + x.t + "</h3><p>" + x.d + '</p><p class="mb-0"><strong>Apri →</strong></p></a>'
           ).join("") +
+        "</div>" +
+      "</section>" +
+
+      '<section class="section">' +
+        '<div class="section-head"><div><h2>Cerca per bisogno</h2><p>Sonno, stress, digestione, pelle: apri la ricerca e trova le piante e le schede giuste.</p></div><a class="section-link" href="#/benessere">Benessere</a></div>' +
+        '<div class="hero-actions">' +
+          '<button class="btn btn-secondary btn-small" type="button" onclick="if(window.NP&&NP.cerca)NP.cerca.apri(\'sonno\')">Sonno</button>' +
+          '<button class="btn btn-secondary btn-small" type="button" onclick="if(window.NP&&NP.cerca)NP.cerca.apri(\'stress\')">Stress</button>' +
+          '<button class="btn btn-secondary btn-small" type="button" onclick="if(window.NP&&NP.cerca)NP.cerca.apri(\'digestione\')">Digestione</button>' +
+          '<button class="btn btn-secondary btn-small" type="button" onclick="if(window.NP&&NP.cerca)NP.cerca.apri(\'pelle\')">Pelle</button>' +
         "</div>" +
       "</section>" +
 

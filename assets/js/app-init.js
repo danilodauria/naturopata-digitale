@@ -165,6 +165,22 @@
       const open = menu.hidden;
       menu.hidden = !open;
       moreBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        const header = document.querySelector(".site-header");
+        const headerH = header ? Math.round(header.getBoundingClientRect().height) : 74;
+        const available = Math.max(160, window.innerHeight - headerH - 16);
+        menu.style.maxHeight = available + "px";
+        menu.style.overflowY = "auto";
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      const menu = document.getElementById("moreMenu");
+      if (!menu || menu.hidden) return;
+      const header = document.querySelector(".site-header");
+      const headerH = header ? Math.round(header.getBoundingClientRect().height) : 74;
+      const available = Math.max(160, window.innerHeight - headerH - 16);
+      menu.style.maxHeight = available + "px";
     });
 
     document.getElementById("mainNav").addEventListener("click", (e) => {

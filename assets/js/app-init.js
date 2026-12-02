@@ -344,7 +344,18 @@
     A.render();
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+          .then((registration) => {
+            // Quando la pagina torna visibile, chiede al browser di controllare
+            // se c'è una nuova versione del service worker: così una PWA aperta
+            // da giorni non resta bloccata sulla vecchia versione.
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState === "visible" && registration) {
+                registration.update().catch(() => {});
+              }
+            });
+          })
+          .catch(() => {});
       });
     }
     document.documentElement.classList.add("js-ready");

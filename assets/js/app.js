@@ -30,6 +30,7 @@ NP.app = (function () {
     notes: readJSON("notes", {}),
     filters: { q: "", cat: "tutte", safety: "tutte" },
     calMonth: new Date().getMonth() + 1,
+    lunYear: new Date().getFullYear(),
     chat: [],
     quiz: null,
     pendingAsk: null
@@ -132,7 +133,7 @@ NP.app = (function () {
       else a.removeAttribute("aria-current");
     });
     const more = document.getElementById("moreBtn");
-    if (more) more.classList.toggle("is-active", ["sopravvivenza", "matthioli", "calendario", "glossario", "sicurezza", "licenze", "spezierie", "amari", "balsamico", "funghi", "estrazioni"].indexOf(active) !== -1);
+    if (more) more.classList.toggle("is-active", ["sopravvivenza", "matthioli", "calendario", "lunario", "glossario", "sicurezza", "licenze", "spezierie", "amari", "balsamico", "funghi", "estrazioni"].indexOf(active) !== -1);
   }
 
   function safetyBadge(level, long) {
@@ -235,7 +236,7 @@ NP.app = (function () {
       "</section>" +
 
       '<section class="section"><div class="panel novita-panel">' +
-        '<div><p class="eyebrow">Novità · versione 1.3.48</p><h2>I tuoi farmaci, in cima a ogni scheda</h2><p class="text-small muted mb-0">Se hai compilato la lista dei farmaci nella pagina Sicurezza, aprendo una pianta trovi subito le frasi della sua scheda che nominano i tuoi farmaci, con la cautela e l\'avvertenza che è informazione e non consiglio. Senza lista, un invito a compilarla; se la scheda non li nomina, lo dice senza dare un via libera. Resta tutto sul dispositivo.</p></div>' +
+        '<div><p class="eyebrow">Novità · versione 1.3.49</p><h2>I tuoi farmaci, in cima a ogni scheda</h2><p class="text-small muted mb-0">Se hai compilato la lista dei farmaci nella pagina Sicurezza, aprendo una pianta trovi subito le frasi della sua scheda che nominano i tuoi farmaci, con la cautela e l\'avvertenza che è informazione e non consiglio. Senza lista, un invito a compilarla; se la scheda non li nomina, lo dice senza dare un via libera. Resta tutto sul dispositivo.</p></div>' +
         '<div class="hero-actions"><a class="btn btn-primary btn-small" href="#/neura">Prova Neura</a><a class="btn btn-secondary btn-small" href="#/spezierie">Antiche spezierie</a><a class="btn btn-ghost btn-small" href="versioni.html">Versioni e novità</a></div>' +
       "</div></section>" +
 
@@ -568,6 +569,7 @@ NP.app = (function () {
     quiz: (p) => (views.quiz ? views.quiz(p) : view404()),
     neura: () => (views.neura ? views.neura() : view404()),
     calendario: () => (views.calendario ? views.calendario() : view404()),
+    lunario: () => (views.lunario ? views.lunario() : view404()),
     glossario: () => (views.glossario ? views.glossario() : view404()),
     sicurezza: () => (views.sicurezza ? views.sicurezza() : view404()),
     licenze: () => (views.licenze ? views.licenze() : view404()),
@@ -579,7 +581,7 @@ NP.app = (function () {
   };
 
   function updateTitle(r) {
-    const labels = { home: "Piante, benessere e natura", erbario: "Erbario", manuale: "Manuale interattivo", fitoalimurgia: "Fitoalimurgia", benessere: "Benessere", sopravvivenza: "Sopravvivenza", matthioli: "I Discorsi di Mattioli", quiz: "Quiz", neura: "Neura", calendario: "Calendario di raccolta", glossario: "Glossario", sicurezza: "Sicurezza e fonti", licenze: "Licenze e progetto", spezierie: "Antiche spezierie", amari: "Atlante degli amari", balsamico: "Tempo balsamico", funghi: "Funghi e foraging", estrazioni: "Oleoliti e distillati" };
+    const labels = { home: "Piante, benessere e natura", erbario: "Erbario", manuale: "Manuale interattivo", fitoalimurgia: "Fitoalimurgia", benessere: "Benessere", sopravvivenza: "Sopravvivenza", matthioli: "I Discorsi di Mattioli", quiz: "Quiz", neura: "Neura", calendario: "Calendario di raccolta", lunario: "Calendario lunare e semine", glossario: "Glossario", sicurezza: "Sicurezza e fonti", licenze: "Licenze e progetto", spezierie: "Antiche spezierie", amari: "Atlante degli amari", balsamico: "Tempo balsamico", funghi: "Funghi e foraging", estrazioni: "Oleoliti e distillati" };
     let label = labels[r.name] || "";
     if (r.name === "pianta") {
       const p = (NP.plants || []).find((x) => x.id === r.params[0]);

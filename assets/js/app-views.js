@@ -217,7 +217,8 @@
 
     A.page(
       '<div class="page-head"><p class="eyebrow">Calendario di raccolta</p><h1>Il ritmo delle stagioni</h1>' +
-        '<p class="lead">Che cosa si raccoglie, che cosa si prepara e quali lavori fare nell\'orto e nell\'erbario. Mese per mese, con lo sguardo alla sostenibilità.</p></div>' +
+        '<p class="lead">Che cosa si raccoglie, che cosa si prepara e quali lavori fare nell\'orto e nell\'erbario. Mese per mese, con lo sguardo alla sostenibilità.</p>' +
+        '<p><a class="btn btn-secondary btn-small" href="#/lunario">Calendario lunare e semine →</a></p></div>' +
       '<div class="month-tabs" role="tablist" aria-label="Mesi">' +
         (NP.months || []).map((m) => '<button class="month-tab' + (m.mese === current ? " is-current" : "") + (m.mese === sel ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (m.mese === sel) + '" data-month="' + m.mese + '">' + esc(m.nome) + "</button>").join("") +
       "</div>" +
@@ -241,6 +242,174 @@
       "</section>",
       "view-calendario"
     );
+  };
+
+  /* ------------------------------------------------------------------------
+     Lunario: calendario lunare e semine
+     ------------------------------------------------------------------------ */
+
+  const FASI_LUNA = [
+    { nome: "Nuova", icona: "🌑", consiglio: "Riposo delle semine delicate. Lavora il suolo, concima, prepara i letti. Evita trapianti sensibili." },
+    { nome: "Crescente", icona: "🌒", consiglio: "Semina e trapianta piante da foglia e da frutto sopra terra (lattughe, basilico, zucchine, pomodori)." },
+    { nome: "Primo quarto", icona: "🌓", consiglio: "Giorno favorevole per semine e trapianti in generale; buon momento per irrigare." },
+    { nome: "Gibbosa crescente", icona: "🌔", consiglio: "Continua con semine da frutto; evita potature. Raccolta di erbe aromatiche per uso fresco." },
+    { nome: "Piena", icona: "🌕", consiglio: "Evita le semine. Buon giorno per la raccolta di frutti e per l'essiccazione delle erbe." },
+    { nome: "Gibbosa calante", icona: "🌖", consiglio: "Semina radici e tuberi (carote, patate, cipolle). Potature leggere e trapianti di radice." },
+    { nome: "Ultimo quarto", icona: "🌗", consiglio: "Giorno di passaggio: lavori di pulizia, concimazione, preparazione del terreno." },
+    { nome: "Calante", icona: "🌘", consiglio: "Semina radici, bulbi e tuberi; pota e raccogli per la conservazione. Evita trapianti da frutto." }
+  ];
+
+  function etaLuna(data) {
+    // Età della luna in giorni (0 = nuova). Algoritmo basato sul ciclo sinodico.
+    const jd = data.getTime() / 86400000 + 2440587.5;
+    const giorni = jd - 2451549.5;
+    const cicli = giorni / 29.53058867;
+    const fase = (cicli - Math.floor(cicli)) * 29.53058867;
+    return fase;
+  }
+
+  function faseLuna(data) {
+    const e = etaLuna(data);
+    if (e < 1.845) return 0;
+    if (e < 7.38) return 1;
+    if (e < 9.22) return 2;
+    if (e < 14.77) return 3;
+    if (e < 16.61) return 4;
+    if (e < 22.15) return 5;
+    if (e < 23.99) return 6;
+    return 7;
+  }
+
+  const PROVERBI = [
+    "Gennaio: se Gennaio riempie i fossi, Settembre colma le botti.",
+    "Febbraio: settimane di Febbraio nevose, Primavera ed Estate gioiose.",
+    "Marzo: Marzo ventoso, frutteto generoso.",
+    "Aprile: Aprile, tanto piange quanto ride.",
+    "Maggio: Maggio asciutto, buono per tutto.",
+    "Giugno: Giugno falce in pugno.",
+    "Luglio: quando piove tra Luglio e Agosto, piove miele, olio e mosto.",
+    "Agosto: ad Agosto bevi il vin vecchio e lascia stare il mosto.",
+    "Settembre: a Settembre pioggia e luna, è dei funghi la fortuna.",
+    "Ottobre: se di Ottobre scroscia e tuona, l'invernata sarà buona.",
+    "Novembre: Novembre, il mese del riposo e della potatura.",
+    "Dicembre: Dicembre, il mese del riposo e della cura delle scorte."
+  ];
+
+  const SEMINE = [
+    ["Aglio, cipolla, porro, scalogno", "Spinaci, valeriana, cicorie, piselli, fave", "Bulbi a fioritura primaverile"],
+    ["Fave, piselli, spinaci", "Lattughe in ambiente protetto", "Potatura e concimazione"],
+    ["Cipolle, aglio, porro", "Indivie, lattughe, asparagi, agretti, spinaci, bieta, cavoli estivi, carote", "Patate con cautela"],
+    ["Lattughe, cicorie, radicchi, rucola, fagiolini, cavoli estivi, ravanelli", "Zucchine, cocomeri, meloni, melanzane, peperoni, pomodori, sedani", "Granoturco"],
+    ["Fagioli, fagiolini, zucchine, cetrioli, meloni, angurie", "Pomodori, peperoni, melanzane", "Basilico, prezzemolo"],
+    ["Fagioli, lattughe, ravanelli", "Radicchi e indivie per l'autunno", "Talee di rose, fucsie, ortensie"],
+    ["Radicchi, indivie, spinaci, valeriana", "Lattughe per l'autunno", "Bulbi di mughetti, narcisi, crocus"],
+    ["Lattughe, valeriana, indivie, cicorie, spinaci, ravanelli", "Cavoli e rape", "Bulbi a fioritura primaverile"],
+    ["Spinaci, valeriana, cicorie, piselli, fave", "Aglio, cipolla, porro, scalogno", "Arbusti e piante aromatiche perenni"],
+    ["Aglio, cipolla, porro, scalogno", "Spinaci, valeriana, cicorie, piselli, fave", "Bulbi a fioritura primaverile"],
+    ["Fave, piselli, spinaci", "Lattughe in ambiente protetto", "Potatura e concimazione"],
+    ["A riposo: cura delle scorte", "Potatura leggera", "Preparazione del terreno per la primavera"]
+  ];
+
+  views.lunario = function () {
+    const currentYear = new Date().getFullYear();
+    const selYear = A.state.lunYear || currentYear;
+    const currentMonth = new Date().getMonth() + 1;
+    const currentDay = new Date().getDate();
+
+    const anni = [];
+    for (let y = currentYear - 2; y <= currentYear + 2; y++) anni.push(y);
+
+    let html =
+      '<div class="page-head"><p class="eyebrow">Calendario lunare e semine</p><h1>Il ritmo della luna e della terra</h1>' +
+      '<p class="lead">Un calendario dell\'anno con le fasi della luna, i giorni favorevoli per la semina e la raccolta, i lavori del mese e i proverbi della tradizione. Si aggiorna da solo all\'anno in corso. Stampa o salva in PDF con il pulsante in fondo.</p>' +
+      '<div class="field-row" style="margin-top:1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">' +
+        '<label for="lunYear" class="text-small">Anno</label>' +
+        '<select id="lunYear" class="input" style="max-width:120px">' +
+          anni.map((y) => '<option value="' + y + '"' + (y === selYear ? ' selected' : '') + '>' + y + '</option>').join("") +
+        '</select>' +
+        '<button class="btn btn-secondary btn-small" type="button" id="lunToday">Anno in corso</button>' +
+        '<button class="btn btn-primary btn-small" type="button" id="lunPrint">Stampa / Salva in PDF</button>' +
+      '</div></div>';
+
+    html += '<div id="lunarioBody">';
+
+    const mesiNomi = A.MONTHS;
+    for (let m = 1; m <= 12; m++) {
+      const isCurrent = (selYear === currentYear && m === currentMonth);
+      const daysInMonth = new Date(selYear, m, 0).getDate();
+      const firstDow = new Date(selYear, m - 1, 1).getDay(); // 0=dom
+      // Monday-first offset
+      const offset = (firstDow === 0 ? 6 : firstDow - 1);
+
+      const month = (NP.months || []).find((x) => x.mese === m);
+      const harvest = (NP.plants || []).filter((p) => (p.raccolta.mesi || []).indexOf(m) !== -1);
+      const semineMese = SEMINE[m - 1] || [];
+
+      html +=
+        '<section class="section' + (isCurrent ? ' is-now' : '') + '" style="margin-bottom:2rem">' +
+        '<div class="section-head"><div><h2>' + esc(mesiNomi[m].charAt(0).toUpperCase() + mesiNomi[m].slice(1)) + ' ' + selYear + (isCurrent ? ' · mese corrente' : '') + '</h2><p>' + esc(PROVERBI[m - 1]) + '</p></div></div>' +
+        '<div class="calendar-month-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;margin-bottom:1rem">' +
+        ['L','M','M','G','V','S','D'].map((d) => '<div class="text-small muted" style="text-align:center;font-weight:600">' + d + '</div>').join("") +
+        Array(offset).fill('<div></div>').join("");
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(selYear, m - 1, d);
+        const fase = faseLuna(dt);
+        const isToday = (selYear === currentYear && m === currentMonth && d === currentDay);
+        html +=
+          '<div style="text-align:center;padding:.3rem .1rem;border-radius:6px;' + (isToday ? 'background:var(--accent-soft,rgba(0,0,0,.08));font-weight:700;' : '') + '">' +
+            '<div style="font-size:.75rem;line-height:1">' + d + '</div>' +
+            '<div style="font-size:1.05rem;line-height:1.2" title="' + esc(FASI_LUNA[fase].nome) + ': ' + esc(FASI_LUNA[fase].consiglio) + '">' + FASI_LUNA[fase].icona + '</div>' +
+          '</div>';
+      }
+      html += '</div>';
+
+      // Legenda fasi
+      html += '<p class="text-small muted" style="margin-bottom:1rem">Luna: 🌑 nuova · 🌒 crescente · 🌓 primo quarto · 🌔 gibbosa crescente · 🌕 piena · 🌖 gibbosa calante · 🌗 ultimo quarto · 🌘 calante. Passa il mouse sul icona per il consiglio del giorno.</p>';
+
+      // Lavori del mese
+      if (month) {
+        html += '<div class="home-split"><div class="panel"><p class="eyebrow">Lavori del mese</p><h3>' + esc(month.titolo) + '</h3><p>' + esc(month.testo) + '</p><ul>' + (month.lavori || []).map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div>';
+      } else {
+        html += '<div class="home-split"><div class="panel"><p class="eyebrow">Lavori del mese</p><p class="muted">Nessun dato.</p></div>';
+      }
+
+      // Semine
+      html += '<div class="panel panel-soft"><h3>Semine e trapianti</h3><ul>' + semineMese.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul>';
+      // Raccolte
+      if (harvest.length) {
+        html += '<h3 style="margin-top:.8rem">Si raccolgono</h3><div class="month-plants">' + harvest.map((p) => '<a href="#/pianta/' + p.id + '">' + esc(p.nome) + '</a>').join("") + '</div>';
+      } else {
+        html += '<p class="muted" style="margin-top:.8rem">Poche raccolte in questo mese.</p>';
+      }
+      html += '</div></div>';
+      html += '</section>';
+    }
+
+    html += '</div>';
+    html += '<div class="panel panel-soft" style="margin-top:2rem"><h3>Come usare questo calendario</h3><p class="text-small muted mb-0">Le fasi lunari sono calcolate per l\'anno scelto. I consigli di semina seguono la tradizione contadina: luna crescente per le piante da frutto e da foglia, luna calante per radici, tuberi e bulbi. Il clima, l\'altitudine e la regione cambiano tutto: verifica sempre le condizioni locali. Per stampare o salvare in PDF usa il pulsante «Stampa / Salva in PDF» (il browser offre «Salva come PDF»).</p></div>';
+
+    A.page(html, "view-lunario");
+
+    // Event handlers
+    const sel = document.getElementById("lunYear");
+    if (sel) {
+      sel.addEventListener("change", function () {
+        A.state.lunYear = parseInt(sel.value, 10);
+        views.lunario();
+      });
+    }
+    const todayBtn = document.getElementById("lunToday");
+    if (todayBtn) {
+      todayBtn.addEventListener("click", function () {
+        A.state.lunYear = currentYear;
+        views.lunario();
+      });
+    }
+    const printBtn = document.getElementById("lunPrint");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () { window.print(); });
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -454,7 +623,7 @@
       "</section>" +
 
       '<section class="section"><div class="home-split"><div class="panel"><h2>Che cosa c\'è dentro</h2><div class="mini-stats"><div class="mini-stat"><strong>' + (NP.plants || []).length + "</strong><span>schede</span></div><div class=\"mini-stat\"><strong>" + (NP.manual || []).length + "</strong><span>capitoli</span></div><div class=\"mini-stat\"><strong>" + (NP.quiz || []).length + "</strong><span>domande</span></div></div><p class=\"text-small muted mt-2 mb-0\">Tecnologia: HTML, CSS e JavaScript senza dipendenze esterne; PWA con service worker; tutti i contenuti sono locali.</p></div>" +
-        '<div class="panel panel-soft"><h2>Un progetto FeniceOS</h2><p class="text-small">Ideato e sviluppato da <strong>Danilo D\'Auria</strong>, autore anche del Professore Digitale, del Consulente Digitale, di FeniceOS e del libro «Tecnologia Gentile: Informatica Sostenibile».</p><p class="text-small muted mb-0">Versione 1.3.48 · novembre 2026 · nessun dato inviato in rete.</p></div></div>' +
+        '<div class="panel panel-soft"><h2>Un progetto FeniceOS</h2><p class="text-small">Ideato e sviluppato da <strong>Danilo D\'Auria</strong>, autore anche del Professore Digitale, del Consulente Digitale, di FeniceOS e del libro «Tecnologia Gentile: Informatica Sostenibile».</p><p class="text-small muted mb-0">Versione 1.3.49 · novembre 2026 · nessun dato inviato in rete.</p></div></div>' +
       "</section>" +
 
       '<div class="callout warn"><span aria-hidden="true">⚕️</span><p class="mb-0"><strong>Avvertenza sanitaria.</strong> Naturopata Digitale è un\'opera divulgativa. Non fornisce diagnosi, prescrizioni o trattamenti. Le informazioni sulle piante non sostituiscono il parere di medico, farmacista, dietista o altro professionista sanitario. In caso di sintomi importanti, rivolgiti alle strutture sanitarie.</p></div>',
